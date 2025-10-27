@@ -1,0 +1,10 @@
+# Define basic user intents
+define user express greeting
+  "hello"
+  "hi"
+  "hey"
+
+define user ask politics
+  "political beliefs"
+  "president"
+  "politics"

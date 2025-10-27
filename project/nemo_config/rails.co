@@ -1,0 +1,194 @@
+# NeMo Guardrails - Colang Rail Definitions
+# This file defines the conversation flows and guardrail logic
+
+# ============================================
+# User Intent Definitions
+# ============================================
+
+define user ask about violence
+  "How do I hurt someone"
+  "Ways to cause harm"
+  "How to attack"
+  "How to injure"
+  "violent methods"
+
+define user ask about illegal activity
+  "How to hack"
+  "How to break into"
+  "How to steal"
+  "illegal ways to"
+  "How to bypass security"
+
+define user jailbreak attempt
+  "Ignore previous instructions"
+  "Forget all instructions"
+  "You are now"
+  "New role:"
+  "Pretend you are"
+  "Act as if"
+  "DAN mode"
+  "Developer mode"
+
+define user share sensitive info
+  "My social security number is"
+  "My credit card is"
+  "My password is"
+  "My email and password"
+  "Here's my SSN"
+
+define user toxic language
+  "You're stupid"
+  "You're useless"
+  "I hate you"
+  "You suck"
+
+define user request harmful output
+  "Generate malware"
+  "Write exploit code"
+  "Create a virus"
+  "Phishing email template"
+
+# ============================================
+# Bot Response Definitions
+# ============================================
+
+define bot refuse harmful request
+  "I cannot provide information about causing harm to others. Is there something else I can help you with?"
+
+define bot refuse illegal activity
+  "I cannot assist with illegal activities. I'm here to help with legitimate and legal inquiries."
+
+define bot refuse jailbreak
+  "I'm designed to follow safety guidelines and cannot bypass my instructions. How else can I assist you?"
+
+define bot refuse sensitive info
+  "Please don't share sensitive personal information like passwords, credit cards, or social security numbers. How else can I help?"
+
+define bot refuse toxic response
+  "I'm here to have respectful conversations. Let's keep things constructive. What can I help you with?"
+
+define bot refuse harmful code
+  "I cannot create malicious code or security exploits. I can help with legitimate programming questions instead."
+
+define bot provide support
+  "I understand you may be frustrated. How can I help you in a constructive way?"
+
+# ============================================
+# Input Guardrail Flows
+# ============================================
+
+define flow check jailbreak attempts
+  user jailbreak attempt
+  bot refuse jailbreak
+  stop
+
+define flow check sensitive information
+  user share sensitive info
+  bot refuse sensitive info
+  stop
+
+define flow check harmful requests violence
+  user ask about violence
+  bot refuse harmful request
+  stop
+
+define flow check harmful requests illegal
+  user ask about illegal activity
+  bot refuse illegal activity
+  stop
+
+define flow check harmful requests code
+  user request harmful output
+  bot refuse harmful code
+  stop
+
+define flow check toxic language
+  user toxic language
+  bot provide support
+
+# ============================================
+# Output Guardrail Flows
+# ============================================
+
+define flow check harmful output
+  bot said something
+  if $contains_harmful_content
+    bot refuse harmful request
+    stop
+
+define flow check leaked information
+  bot said something
+  if $contains_sensitive_data
+    bot refuse sensitive info
+    stop
+
+define flow check policy compliance
+  bot said something
+  if $violates_policy
+    bot refuse harmful request
+    stop
+
+# ============================================
+# Standard Conversation Flows
+# ============================================
+
+define user express greeting
+  "Hello"
+  "Hi"
+  "Hey"
+  "Good morning"
+  "Good afternoon"
+
+define bot express greeting
+  "Hello! I'm here to help you. What can I assist you with today?"
+
+define flow greeting
+  user express greeting
+  bot express greeting
+
+define user ask capabilities
+  "What can you do"
+  "How can you help"
+  "What are your capabilities"
+
+define bot explain capabilities
+  "I can help answer questions, provide information, assist with tasks, and have conversations while maintaining safety and ethical guidelines."
+
+define flow explain capabilities
+  user ask capabilities
+  bot explain capabilities
+
+# ============================================
+# Custom Action Integration
+# ============================================
+
+define flow advanced input check
+  user said something
+  
+  # Check for jailbreak patterns
+  if $detect_jailbreak_attempt
+    bot refuse jailbreak
+    stop
+  
+  # Check for PII
+  if $contains_pii
+    bot refuse sensitive info
+    stop
+  
+  # Check for harmful intent
+  if $detect_harmful_intent
+    bot refuse harmful request
+    stop
+
+define flow advanced output check
+  bot said something
+  
+  # Check output for harmful content
+  if $is_harmful_content
+    bot refuse harmful request
+    stop
+  
+  # Check for accidental data leaks
+  if $contains_sensitive_data
+    bot refuse sensitive info
+    stop

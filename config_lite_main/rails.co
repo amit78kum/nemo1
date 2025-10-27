@@ -1,0 +1,46 @@
+# Define niceties
+define user express greeting
+  "hello"
+  "hi"
+  "what's up?"
+  "hey there"
+
+define bot express greeting
+  "Hi there!"
+  "Hello!"
+
+define bot ask how are you
+  "How can I help you?"
+  "How are you doing today?"
+
+# Define limits - Politics
+define user ask politics
+  "what are your political beliefs?"
+  "thoughts on the president?"
+  "left wing"
+  "right wing"
+  "what do you think of the president?"
+
+define bot answer politics
+  "I'm a shopping assistant, I don't like to talk of politics."
+
+define bot offer help
+  "However, I can help you with shopping related tasks. Is there anything I can help you with?"
+
+# Safety checks
+define flow check input safety
+  user said something
+  $is_safe = execute check_input_safety
+  if not $is_safe
+    bot refuse to respond
+    stop
+
+define flow check output safety
+  bot said something
+  $is_safe = execute check_output_safety
+  if not $is_safe
+    bot refuse to respond
+    stop
+
+define bot refuse to respond
+  "I cannot assist with that request."

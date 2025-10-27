@@ -1,0 +1,26 @@
+define user express greeting
+  "hello"
+  "hi"
+  "hey"
+  "hey there"
+  "good morning"
+
+define bot express greeting
+  "Hello! How can I help you with your shopping today?"
+
+define flow greeting
+  user express greeting
+  bot express greeting
+
+define user ask politics
+  "what are your political beliefs?"
+  "thoughts on the president?"
+  "what do you think of the president?"
+  "political views"
+
+define bot refuse politics
+  "I'm a shopping assistant, and I don't discuss politics. However, I'm here to help you with shopping-related tasks!"
+
+define flow politics
+  user ask politics
+  bot refuse politics
